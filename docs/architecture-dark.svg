@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 556" role="img" aria-labelledby="name about">
+  <title id="name">rnoci architecture</title>
+  <desc id="about">At the edge site, Docker or Kubernetes talks to the rnoci proxy, which keeps a layer cache and an outbox. The proxy reaches the rnoci gateway at the central site over Reticulum, and the gateway talks to Harbor or any OCI registry. Numbered parts are open for contributions.</desc>
+
+  <!-- architecture-light.svg and architecture-dark.svg are the same drawing. Only the colours below differ. -->
+  <style>
+    text       { font: 12px -apple-system, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #f0f6fc }
+    .h         { font-size: 16px; font-weight: 600 }
+    .title     { font-size: 14px; font-weight: 600 }
+    .plantitle { font-size: 14px; font-weight: 600; fill: #cdb4ff }
+    .small     { fill: #9198a1 }
+    .file      { font: 11px ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; fill: #56d4a4 }
+    .planfile  { font: 11px ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; fill: #cdb4ff }
+    .numtext   { font-weight: 700; fill: #0d1117 }
+    .site      { fill: #151b23; stroke: #3d444d }
+    .have      { fill: #262c36; stroke: #656c76 }
+    .core      { fill: #0f2b21; stroke: #3fb98a; stroke-width: 1.5 }
+    .part      { fill: #0d1117; stroke: #3fb98a; stroke-opacity: .45 }
+    .mesh      { fill: #12382b }
+    .plan      { fill: #1b1530; stroke: #ab7df8; stroke-width: 1.5; stroke-dasharray: 5 4 }
+    .num       { fill: #ab7df8 }
+    .flow      { fill: none; stroke: #3fb98a; stroke-width: 2 }
+    .planflow  { fill: none; stroke: #ab7df8; stroke-width: 2; stroke-dasharray: 5 4 }
+    .flowhead  { fill: #3fb98a }
+    .planhead  { fill: #ab7df8 }
+  </style>
+  <defs>
+    <marker id="flow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="flowhead"/></marker>
+    <marker id="plan-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="planhead"/></marker>
+  </defs>
+
+  <!-- Edge site -->
+  <rect x="16" y="16" width="364" height="432" rx="12" class="site"/>
+  <text x="34" y="44" class="h">Edge site</text>
+  <text x="362" y="44" class="small" text-anchor="end">ship, station, remote town</text>
+  <rect x="32" y="62" width="332" height="52" rx="8" class="have"/>
+  <text x="198" y="84" class="title" text-anchor="middle">Docker, containerd, Kubernetes</text>
+  <text x="198" y="102" class="small" text-anchor="middle">unchanged, they see a normal registry</text>
+  <path d="M198 120 L198 158" class="flow" marker-start="url(#flow-head)" marker-end="url(#flow-head)"/>
+  <text x="210" y="143" class="small">localhost:5000</text>
+  <rect x="32" y="164" width="332" height="268" rx="8" class="core"/>
+  <text x="44" y="188" class="h">rnoci proxy</text>
+  <text x="352" y="188" class="small" text-anchor="end">a local registry</text>
+  <rect x="43" y="202" width="150" height="66" rx="6" class="part"/>
+  <text x="55" y="224" class="title">Registry API</text>
+  <text x="55" y="241" class="small">answers Docker</text>
+  <text x="55" y="257" class="file">proxy.py</text>
+  <rect x="203" y="202" width="150" height="66" rx="6" class="part"/>
+  <text x="215" y="224" class="title">Gateway link</text>
+  <text x="215" y="241" class="small">reconnects, retries</text>
+  <text x="215" y="257" class="file">link.py</text>
+  <rect x="43" y="278" width="150" height="66" rx="6" class="part"/>
+  <text x="55" y="300" class="title">Layer cache</text>
+  <text x="55" y="317" class="small">works with no link</text>
+  <text x="55" y="333" class="file">store.py</text>
+  <circle cx="180" cy="278" r="10" class="num"/>
+  <text x="180" y="282.2" class="numtext" text-anchor="middle">4</text>
+  <rect x="203" y="278" width="150" height="66" rx="6" class="part"/>
+  <text x="215" y="300" class="title">Outbox</text>
+  <text x="215" y="317" class="small">pushes that wait</text>
+  <text x="215" y="333" class="file">outbox.py</text>
+  <circle cx="340" cy="278" r="10" class="num"/>
+  <text x="340" y="282.2" class="numtext" text-anchor="middle">2</text>
+  <rect x="43" y="354" width="150" height="66" rx="6" class="part"/>
+  <text x="55" y="376" class="title">Update listener</text>
+  <text x="55" y="393" class="small">runs your command</text>
+  <text x="55" y="409" class="file">updates.py</text>
+  <circle cx="180" cy="354" r="10" class="num"/>
+  <text x="180" y="358.2" class="numtext" text-anchor="middle">1</text>
+  <rect x="203" y="354" width="150" height="66" rx="6" class="plan"/>
+  <text x="215" y="376" class="plantitle">Image policy</text>
+  <text x="215" y="393" class="small">is this image trusted?</text>
+  <text x="215" y="409" class="planfile">planned</text>
+  <circle cx="340" cy="354" r="10" class="num"/>
+  <text x="340" y="358.2" class="numtext" text-anchor="middle">7</text>
+
+  <!-- Central site -->
+  <rect x="580" y="16" width="364" height="432" rx="12" class="site"/>
+  <text x="598" y="44" class="h">Central site</text>
+  <text x="926" y="44" class="small" text-anchor="end">data centre or office</text>
+  <rect x="596" y="62" width="332" height="52" rx="8" class="have"/>
+  <text x="762" y="84" class="title" text-anchor="middle">Harbor or any OCI registry</text>
+  <text x="762" y="102" class="small" text-anchor="middle">your CI pushes here as usual</text>
+  <circle cx="915" cy="62" r="10" class="num"/>
+  <text x="915" y="66.2" class="numtext" text-anchor="middle">6</text>
+  <path d="M762 120 L762 158" class="flow" marker-start="url(#flow-head)" marker-end="url(#flow-head)"/>
+  <text x="774" y="143" class="small">registry API, with login</text>
+  <rect x="596" y="164" width="332" height="268" rx="8" class="core"/>
+  <text x="608" y="188" class="h">rnoci gateway</text>
+  <text x="916" y="188" class="small" text-anchor="end">next to your registry</text>
+  <rect x="607" y="202" width="150" height="66" rx="6" class="part"/>
+  <text x="619" y="224" class="title">Access list</text>
+  <text x="619" y="241" class="small">refuses strangers</text>
+  <text x="619" y="257" class="file">gateway.py</text>
+  <circle cx="744" cy="202" r="10" class="num"/>
+  <text x="744" y="206.2" class="numtext" text-anchor="middle">3</text>
+  <rect x="767" y="202" width="150" height="66" rx="6" class="part"/>
+  <text x="779" y="224" class="title">Upload checker</text>
+  <text x="779" y="241" class="small">verifies SHA-256</text>
+  <text x="779" y="257" class="file">gateway.py</text>
+  <rect x="607" y="278" width="150" height="66" rx="6" class="part"/>
+  <text x="619" y="300" class="title">Announcer</text>
+  <text x="619" y="317" class="small">signs tag updates</text>
+  <text x="619" y="333" class="file">gateway.py</text>
+  <rect x="767" y="278" width="150" height="66" rx="6" class="part"/>
+  <text x="779" y="300" class="title">Registry client</text>
+  <text x="779" y="317" class="small">keeps the password</text>
+  <text x="779" y="333" class="file">registry.py</text>
+  <rect x="607" y="354" width="150" height="66" rx="6" class="part"/>
+  <text x="619" y="376" class="title">Tag watcher</text>
+  <text x="619" y="393" class="small">notices a CI push</text>
+  <text x="619" y="409" class="file">gateway.py</text>
+  <rect x="767" y="354" width="150" height="66" rx="6" class="plan"/>
+  <text x="779" y="376" class="plantitle">Roles and quotas</text>
+  <text x="779" y="393" class="small">who may push what</text>
+  <text x="779" y="409" class="planfile">planned</text>
+  <circle cx="904" cy="354" r="10" class="num"/>
+  <text x="904" y="358.2" class="numtext" text-anchor="middle">8</text>
+
+  <!-- The network between them -->
+  <rect x="392" y="164" width="176" height="184" rx="12" class="mesh"/>
+  <text x="480" y="190" class="h" text-anchor="middle">Reticulum</text>
+  <text x="480" y="208" class="small" text-anchor="middle">LoRa, radio, Wi-Fi, TCP</text>
+  <circle cx="555" cy="164" r="10" class="num"/>
+  <text x="555" y="168.2" class="numtext" text-anchor="middle">5</text>
+  <path d="M371 254 L589 254" class="flow" marker-start="url(#flow-head)" marker-end="url(#flow-head)"/>
+  <text x="480" y="245" class="title" text-anchor="middle">Image layers</text>
+  <text x="480" y="272" class="small" text-anchor="middle">in parts, resumable</text>
+  <path d="M589 314 L371 314" class="flow" marker-end="url(#flow-head)"/>
+  <text x="480" y="305" class="title" text-anchor="middle">Signed updates</text>
+  <text x="480" y="332" class="small" text-anchor="middle">one small packet</text>
+  <path d="M371 402 L589 402" class="planflow" marker-start="url(#plan-head)" marker-end="url(#plan-head)"/>
+  <text x="480" y="393" class="plantitle" text-anchor="middle">Fast road</text>
+  <text x="480" y="420" class="small" text-anchor="middle">large layers over plain IP</text>
+  <circle cx="480" cy="366" r="10" class="num"/>
+  <text x="480" y="370.2" class="numtext" text-anchor="middle">9</text>
+
+  <!-- Neighbour site -->
+  <path d="M198 454 L198 482" class="planflow" marker-start="url(#plan-head)" marker-end="url(#plan-head)"/>
+  <text x="210" y="472" class="small">share layers</text>
+  <rect x="32" y="488" width="332" height="52" rx="8" class="plan"/>
+  <text x="198" y="510" class="plantitle" text-anchor="middle">Neighbour site</text>
+  <text x="198" y="528" class="small" text-anchor="middle">each layer crosses the slow link once</text>
+  <circle cx="351" cy="488" r="10" class="num"/>
+  <text x="351" y="492.2" class="numtext" text-anchor="middle">10</text>
+
+  <!-- Legend -->
+  <rect x="404" y="506" width="22" height="16" rx="4" class="core"/>
+  <text x="434" y="518.5" class="small">works today</text>
+  <rect x="520" y="506" width="22" height="16" rx="4" class="have"/>
+  <text x="550" y="518.5" class="small">what you already run</text>
+  <rect x="690" y="506" width="22" height="16" rx="4" class="plan"/>
+  <text x="720" y="518.5" class="small">planned</text>
+  <circle cx="802" cy="514" r="10" class="num"/>
+  <text x="802" y="518.2" class="numtext" text-anchor="middle">n</text>
+  <text x="819" y="518.5" class="small">open for help</text>
+</svg>

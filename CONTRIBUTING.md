@@ -3,6 +3,9 @@
 Bug reports, test reports and pull requests are all welcome. Reports from real LoRa radios or a real Harbor are
 especially useful, even when they fail.
 
+Looking for something to work on? The README lists the open parts under
+[Where you can help](README.md#where-you-can-help).
+
 ## Set up
 
 ```bash

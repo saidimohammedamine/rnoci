@@ -10,17 +10,15 @@ cannot send, resumes what was cut, and deploys updates announced in messages sma
 > **Status: experimental proof of concept.** Tested on a two-node Kubernetes cluster with a simulated radio. Not yet
 > tested with real LoRa hardware or a real Harbor, and not security reviewed. Please don't use it in production.
 
-```mermaid
-flowchart LR
-  subgraph edge [Edge site]
-    D[Docker / Kubernetes] --> P[rnoci proxy<br/>localhost:5000]
-    P --- S[(cache and outbox)]
-  end
-  subgraph central [Central site]
-    G[rnoci gateway] --> R[(Harbor or any<br/>OCI registry)]
-  end
-  P <-->|Reticulum: LoRa, radio, Wi-Fi, TCP| G
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+    <img src="docs/architecture-light.svg" width="960" alt="Docker or Kubernetes at the edge site talks to the rnoci proxy. The proxy reaches the rnoci gateway at the central site over Reticulum, and the gateway talks to Harbor or any OCI registry.">
+  </picture>
+</p>
+
+Solid parts work today and dashed parts are planned. Each number is open work: pick one in
+[Where you can help](#where-you-can-help).
 
 rnoci does not replace Harbor or any other registry. It connects one to places without a dependable network.
 
@@ -167,24 +165,28 @@ somewhere else. I want to find out how far container infrastructure can go witho
 The hard parts are still open: very little bandwidth, trust without a central authority, and agreeing on the latest
 version when sites rarely meet. If those problems interest you, [come and work on them](CONTRIBUTING.md).
 
-## Roadmap
+## Where you can help
 
-- [ ] Test with a real Harbor
-- [ ] Test with two real LoRa radios (RNode boards)
-- [ ] Publisher signatures with Cosign
-- [ ] Rollback and freeze protection
-- [ ] Emergency block: a tiny signed message that stops a bad image, even offline
-- [ ] Separate the core from Reticulum, and send large layers directly over Wi-Fi or LAN
-- [ ] Let neighbouring sites share layers
+The numbers match the picture at the top.
 
-## Contributing
+| | Part | What is missing | Start in |
+|---|---|---|---|
+| **1** | Update listener | Remember which updates it has seen after a restart | `updates.py` |
+| **2** | Outbox | Send refused pushes again with `rnoci queue --retry` | `outbox.py` |
+| **3** | Access list | Add or remove a client without restarting the gateway | `gateway.py` |
+| **4** | Layer cache | Delete layers that nothing needs any more | `store.py` |
+| **5** | Reticulum | Test with two real LoRa radios (RNode boards) | no code needed |
+| **6** | Registry | Test with a real Harbor | no code needed |
+| **7** | Image policy | Cosign signatures, rollback and freeze protection, an emergency block that works offline | `updates.py`, `proxy.py` |
+| **8** | Roles and quotas | Limit what each client can push, and how much | `gateway.py` |
+| **9** | Fast road | Separate the core from Reticulum, and send large layers directly over Wi-Fi or LAN | `link.py` |
+| **10** | Neighbour sites | Let nearby sites share the layers they already have | `store.py` |
 
-Ideas, bug reports and test reports are welcome, above all from people with LoRa hardware, Harbor, or experience of
-sites with poor connectivity. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[good first issues](https://github.com/saidimohammedamine/rnoci/labels/good%20first%20issue).
+**New here?** 1, 2 and 3 are small changes with one test each. 5 and 6 need hardware or a Harbor instead of code, and a
+report of a failure is as useful as a success. For 7 to 10, open an issue first so that we agree on the design.
 
-The [technical guide](docs/rnoci-technical-guide.pdf) explains the architecture, the protocol and the security model with
-diagrams.
+[CONTRIBUTING.md](CONTRIBUTING.md) gets you from a clone to running tests in a few minutes. The
+[technical guide](docs/rnoci-technical-guide.pdf) explains the architecture, the protocol and the security model.
 
 ## Author and licence
 
