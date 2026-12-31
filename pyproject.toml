@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rnoci"
+description = "Push and pull container images without the internet, over Reticulum"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Saidi Mohammed Amine" }]
+dynamic = ["version", "dependencies"]
+
+[project.scripts]
+rnoci = "rnoci.cli:main"
+
+[project.urls]
+Source = "https://github.com/saidimohammedamine/rnoci"
+
+[tool.setuptools]
+packages = ["rnoci"]
+
+[tool.setuptools.dynamic]
+version = { attr = "rnoci.__version__" }
+dependencies = { file = ["requirements.txt"] }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

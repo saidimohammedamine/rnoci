@@ -1,0 +1,6 @@
+rnoci
+Copyright 2026 Saidi Mohammed Amine
+
+rnoci uses Reticulum (the "rns" Python package) as a separate dependency.
+Reticulum is not part of this repository and has its own licence:
+https://github.com/markqvist/Reticulum/blob/master/LICENSE
