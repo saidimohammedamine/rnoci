@@ -75,10 +75,12 @@ rnoci id
 **2. Next to the registry**, start the gateway and allow that identity. It prints its own address:
 
 ```bash
-export REGISTRY_USER='robot$ci'        # only if the registry needs a login
+export REGISTRY_USER='robot$edge+rnoci'     # only if the registry needs a login
 export REGISTRY_PASSWORD='...'
 rnoci gateway --registry https://harbor.example.lan --allow <client identity>
 ```
+
+[Use rnoci with Harbor](docs/harbor.md) explains the robot account and has a one-command test.
 
 **3. Back at the edge**, start the proxy and use it like any registry:
 

@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from rnoci import proxy as proxy_module
-from rnoci.common import digest_of
+from rnoci.common import digest_of, error_text
 from rnoci.gateway import Gateway
 from rnoci.link import Unreachable
 from rnoci.outbox import Outbox
@@ -293,13 +293,33 @@ class TokenRegistry(BaseHTTPRequestHandler):
         pass
 
 
-def test_login_with_a_token():
+@pytest.fixture
+def token_registry():
     server = ThreadingHTTPServer(("127.0.0.1", 0), TokenRegistry)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    registry = Registry(f"http://127.0.0.1:{server.server_port}", "robot", "secret")
-    status, _, body = registry.request("GET", "/v2/lab/app/manifests/v1")
+    yield f"http://127.0.0.1:{server.server_port}"
     server.shutdown()
+
+
+def test_login_with_a_token(token_registry):
+    registry = Registry(token_registry, "robot", "secret")
+    status, _, body = registry.request("GET", "/v2/lab/app/manifests/v1")
     assert (status, body) == (200, b"manifest")
+
+
+def test_a_wrong_password_is_explained(token_registry):
+    registry = Registry(token_registry, "robot", "wrong")
+    status, headers, body = registry.request("GET", "/v2/lab/app/manifests/v1")
+    assert status == 403 and "www-authenticate" not in headers
+    assert "check its login" in error_text(body)
+
+
+def test_docker_hears_why_the_registry_refused(gateway, proxy):
+    refusal = json.dumps({"errors": [{"code": "DENIED", "message": "quota exceeded"}]}).encode()
+    gateway.registry.upload_blob = lambda *_: (403, {}, refusal)
+    push(proxy)
+    status, _, body = proxy("PUT", "/v2/lab/app/manifests/v1", manifest_for(CONFIG, LAYER))
+    assert (status, error_text(body)) == (403, "quota exceeded")
 
 
 # signed updates ---------------------------------------------------------------------------

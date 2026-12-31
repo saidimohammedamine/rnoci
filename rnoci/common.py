@@ -1,6 +1,7 @@
 """Settings and small helpers that both sides use."""
 
 import hashlib
+import json
 import os
 import re
 import time
@@ -57,6 +58,15 @@ def human_size(size):
         if size < 1000:
             return f"{size:.1f} {unit}"
     return f"{size / 1000:.1f} GB"
+
+
+def error_text(answer):
+    """The readable part of a registry's error answer."""
+    text = answer.decode(errors="replace")
+    try:
+        return "; ".join(error["message"] for error in json.loads(text)["errors"])
+    except (ValueError, KeyError, TypeError):
+        return text
 
 
 def digest_of(data):

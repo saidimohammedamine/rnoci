@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import RNS
 
 from rnoci.common import (ANSWER_WITHIN, BLOB_URL, LIST_URL, MANIFEST_URL, UPLOAD_URL, digest_of_file,
-                          file_size, is_digest, load_identity, log, move_into_place, short)
+                          error_text, file_size, is_digest, load_identity, log, move_into_place, short)
 from rnoci.link import Denied, GatewayLink, Unreachable
 from rnoci.outbox import Outbox
 from rnoci.store import Store
@@ -226,7 +226,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
             log(f"QUEUED {repo}:{short(reference)}, it will be sent when the link allows")
         elif delivery.status != 201:
             code = "DENIED" if delivery.status == 403 else "UNKNOWN"
-            return self.fail(delivery.status, code, delivery.message.decode(errors="replace")[:300])
+            return self.fail(delivery.status, code, error_text(delivery.message)[:300])
         self.reply(201, {"Location": f"/v2/{repo}/manifests/{digest}", "Docker-Content-Digest": digest})
 
     def upload_headers(self, repo, session):

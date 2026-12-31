@@ -9,7 +9,7 @@ import os
 import threading
 import time
 
-from rnoci.common import log, move_into_place, short
+from rnoci.common import error_text, log, move_into_place, short
 from rnoci.link import Denied, Unreachable
 from rnoci.store import layers_in
 
@@ -101,9 +101,11 @@ class Outbox:
         repo, reference = entry["repo"], entry["reference"]
         manifest, media_type = self.store.load_manifest(entry["digest"])
         for digest in layers_in(manifest):
-            status, _, _ = self.link.call("req", "HEAD", f"/v2/{repo}/blobs/{digest}", {}, b"")
+            status, _, message = self.link.call("req", "HEAD", f"/v2/{repo}/blobs/{digest}", {}, b"")
             if status == 200:
                 continue                     # the registry has this layer
+            if status == 403:
+                return status, message       # do not send a layer that will be refused
             if not os.path.exists(self.store.path("blobs", digest)):
                 return 400, f"layer {digest} is neither here nor on the registry".encode()
             status, message = self.store.send_blob(repo, digest)
@@ -121,7 +123,7 @@ class Outbox:
         if status == 201:
             os.remove(path)
         else:
-            log(f"push refused ({status}): {message[:200].decode(errors='replace')}")
+            log(f"push refused ({status}): {error_text(message)[:200]}")
             os.replace(path, self.store.path("failed", name))
 
         delivery = self.deliveries.get(name)

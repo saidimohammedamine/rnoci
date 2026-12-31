@@ -14,6 +14,9 @@ from rnoci.common import NAME
 HEADERS_TO_KEEP = {"content-type", "content-length", "docker-content-digest", "location",
                    "link", "oci-subject", "oci-filters-applied"}
 
+NO_ACCESS = json.dumps({"errors": [{"code": "DENIED", "message":
+    "the registry does not allow this for the gateway's account, check its login and permissions"}]}).encode()
+
 
 class SafeRedirect(urllib.request.HTTPRedirectHandler):
     """Harbor can redirect a download to other storage. Do not send the password there."""
@@ -54,6 +57,9 @@ class Registry:
             self.logins[login] = self._log_in(answer_headers.get("www-authenticate", ""))
             if self.logins[login]:
                 answer = self._send(method, url, headers, body, length, limit, login)
+            if answer[0] == 401:
+                # Docker would take a 401 as a question about its own login, and it has none here.
+                return 403, {"content-type": "application/json"}, NO_ACCESS
         return answer
 
     def upload_blob(self, repo, digest, path):
@@ -114,6 +120,11 @@ class Registry:
         request = urllib.request.Request(fields["realm"] + "?" + urllib.parse.urlencode(query))
         if self.password_header:
             request.add_header("Authorization", self.password_header)
-        with self.browser.open(request, timeout=30) as response:
-            answer = json.load(response)
+        try:
+            with self.browser.open(request, timeout=30) as response:
+                answer = json.load(response)
+        except urllib.error.HTTPError as error:
+            if error.code in (401, 403):
+                return None                  # wrong user or password
+            raise
         return "Bearer " + (answer.get("token") or answer["access_token"])
