@@ -35,7 +35,10 @@ bash lab.sh offline     # cut the link, then restart a pod and push an image any
 bash lab.sh lora        # send an update at LoRa speed
 ```
 
-`bash lab.sh help` lists the other steps, including a cut in the middle of a download and an attempted attack.
+`bash lab.sh help` lists the other steps. The **[full example](docs/walkthrough.md)** shows all of them with their real
+output. This is `bash lab.sh offline`:
+
+[![With no link, a pod restarts and a push is accepted. When the link returns, the push delivers itself.](docs/walkthrough/07-offline.png)](docs/walkthrough.md#7-work-with-no-link-at-all)
 
 ## What works today
 
@@ -124,15 +127,16 @@ The command receives `RNOCI_REPO`, `RNOCI_TAG` and `RNOCI_DIGEST`. See [`example
 
 ## Test results
 
-Killercoda playground, kubeadm, containerd 2.2.1, 31 December 2026. A TCP relay stood in for the radio.
+Killercoda playground, kubeadm, containerd 2.2.1, 31 December 2026. A TCP relay stood in for the radio. The
+[full example](docs/walkthrough.md) has the output behind each number.
 
 | Test | Result |
 |---|---|
-| Push a new version at the central site | live at the edge after 5 s, without `kubectl` |
+| Push a new version at the central site | live at the edge after 6 s, without `kubectl` |
 | Cut the link for 8 s during a 40 MB pull | resumed at 9 MB, digest correct |
 | Restart a pod with the link down and its image deleted | running after 1 s, from the cache |
-| Push from the edge with the link down | delivered 15 s after the link returned |
-| Update at 5470 bit/s, base layer already there | live after 11 s, 3757 bytes sent |
+| Push from the edge with the link down | delivered 22 s after the link returned |
+| Update at 5470 bit/s, base layer already there | live after 9 s, 3744 bytes sent |
 | Client that is not on the access list | refused |
 | Layer altered on the registry's disk | refused |
 
@@ -150,6 +154,16 @@ updates and small layers, not base images.
 - The cache is never cleaned.
 
 [SECURITY.md](SECURITY.md) lists the known security gaps and how to report a new one.
+
+## Why I built this
+
+I spent some time with [Harbor Satellite](https://satellite.container-registry.com/) and ran it locally. One question
+stayed with me: when the connection is gone, how does the edge site know that a new version exists?
+
+Then I saw a post about Columba, an app that sends messages over Reticulum without the internet. If a message can travel
+over a radio, so can the news that an image has changed. That news is tiny: "this tag now points to this digest".
+
+So I built a proxy, a gateway, and one small signed message between them.
 
 ## Vision: infrastructure without internet
 
