@@ -185,12 +185,12 @@ The numbers match the picture at the top.
 
 | | Part | What is missing | Start in |
 |---|---|---|---|
-| **1** | Update listener | Remember which updates it has seen after a restart | `updates.py` |
-| **2** | Outbox | Send refused pushes again with `rnoci queue --retry` | `outbox.py` |
-| **3** | Access list | Add or remove a client without restarting the gateway | `gateway.py` |
-| **4** | Layer cache | Delete layers that nothing needs any more | `store.py` |
-| **5** | Reticulum | Test with two real LoRa radios (RNode boards) | no code needed |
-| **6** | Registry | Test with a real Harbor | no code needed |
+| **[1](https://github.com/saidimohammedamine/rnoci/issues/1)** | Update listener | Remember which updates it has seen after a restart | `updates.py` |
+| **[2](https://github.com/saidimohammedamine/rnoci/issues/2)** | Outbox | Send refused pushes again with `rnoci queue --retry` | `outbox.py` |
+| **[3](https://github.com/saidimohammedamine/rnoci/issues/3)** | Access list | Add or remove a client without restarting the gateway | `gateway.py` |
+| **[4](https://github.com/saidimohammedamine/rnoci/issues/4)** | Layer cache | Delete layers that nothing needs any more | `store.py` |
+| **[5](https://github.com/saidimohammedamine/rnoci/issues/5)** | Reticulum | Test with two real LoRa radios (RNode boards) | no code needed |
+| **[6](https://github.com/saidimohammedamine/rnoci/issues/6)** | Registry | Test with a real Harbor | no code needed |
 | **7** | Image policy | Cosign signatures, rollback and freeze protection, an emergency block that works offline | `updates.py`, `proxy.py` |
 | **8** | Roles and quotas | Limit what each client can push, and how much | `gateway.py` |
 | **9** | Fast road | Separate the core from Reticulum, and send large layers directly over Wi-Fi or LAN | `link.py` |
